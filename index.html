@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រង និងចុះឈ្មោះសិស្ស</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for premium UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Kantumruy Pro for premium Khmer UI feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom print styling for the Student Slip */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            body {
+                background-color: white !important;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- LOGIN SCREEN CONTAINER -->
+    <div id="login-container" class="min-h-screen flex items-center justify-center bg-indigo-950 px-4 py-12">
+        <div class="max-w-md w-full space-y-6 bg-white p-8 rounded-3xl shadow-2xl border border-indigo-900/10">
+            <div class="text-center">
+                <div class="mx-auto h-16 w-16 bg-amber-500 rounded-2xl flex items-center justify-center text-indigo-950 shadow-lg mb-4">
+                    <i class="fa-solid fa-graduation-cap text-3xl"></i>
+                </div>
+                <h2 class="text-xl font-bold text-indigo-900">ប្រព័ន្ធគ្រប់គ្រងការចុះឈ្មោះសិស្ស</h2>
+                <p class="text-[11px] text-slate-400 mt-1.5">សាលារៀនជំនាន់ថ្មី • ផ្ទាំងចូលប្រើប្រាស់ប្រព័ន្ធ</p>
+            </div>
+            
+            <form onsubmit="processLogin(event)" class="space-y-4 text-xs sm:text-sm">
+                <!-- Error Alert Box -->
+                <div id="login-error" class="hidden bg-rose-50 border border-rose-200 text-rose-600 rounded-xl p-3 text-xs flex items-center space-x-2">
+                    <i class="fa-solid fa-circle-exclamation text-base"></i>
+                    <span>ឈ្មោះអ្នកប្រើប្រាស់ ឬលេខកូដសម្ងាត់មិនត្រឹមត្រូវ!</span>
+                </div>
+                
+                <div>
+                    <label class="block text-slate-500 mb-1 font-semibold">ឈ្មោះអ្នកប្រើប្រាស់ (Username)</label>
+                    <input type="text" id="login-username" required placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-slate-500 mb-1 font-semibold">លេខកូដសម្ងាត់ (Password)</label>
+                    <input type="password" id="login-password" required placeholder="បញ្ចូលលេខកូដសម្ងាត់" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                
+                <button type="submit" class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>ចូលប្រើប្រាស់ប្រព័ន្ធ</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION CONTAINER (hidden by default) -->
+    <div id="app-container" class="hidden flex flex-col min-h-screen">
+        <!-- App Navigation Bar -->
+        <nav class="bg-indigo-900 text-white shadow-md sticky top-0 z-40 no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <!-- Brand Identity -->
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-amber-500 p-2 rounded-xl text-indigo-950 flex items-center justify-center shadow-md">
+                            <i class="fa-solid fa-graduation-cap text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="block font-bold text-sm sm:text-base tracking-wide">ប្រព័ន្ធគ្រប់គ្រងការចុះឈ្មោះសិស្ស</span>
+                            <span class="block text-[10px] text-indigo-200">សាលារៀនជំនាន់ថ្មី • Student Registration System</span>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Tabs -->
+                    <div class="hidden md:flex space-x-2 items-center">
+                        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 bg-indigo-800 text-white shadow-sm flex items-center space-x-1.5">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>ផ្ទាំងគ្រប់គ្រង</span>
+                        </button>
+                        <button onclick="switchTab('register')" id="nav-register" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 text-indigo-100 hover:bg-indigo-800 hover:text-white flex items-center space-x-1.5">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>ចុះឈ្មោះសិស្សថ្មី</span>
+                        </button>
+                        <button onclick="switchTab('list')" id="nav-list" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 text-indigo-100 hover:bg-indigo-800 hover:text-white flex items-center space-x-1.5">
+                            <i class="fa-solid fa-address-book"></i>
+                            <span>បញ្ជីឈ្មោះសិស្ស</span>
+                        </button>
+                        <!-- Logout Button for Desktop -->
+                        <button onclick="handleLogout()" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 bg-rose-600 hover:bg-rose-700 text-white flex items-center space-x-1.5 ml-4 shadow-sm">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>ចាកចេញ</span>
+                        </button>
+                    </div>
+
+                    <!-- Mobile menu toggle -->
+                    <div class="md:hidden">
+                        <button onclick="toggleMobileMenu()" class="p-2 rounded-lg text-indigo-100 hover:bg-indigo-800 focus:outline-none">
+                            <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Panel -->
+            <div id="mobile-menu" class="hidden md:hidden bg-indigo-950 border-t border-indigo-800 px-4 py-3 space-y-1">
+                <button onclick="switchTab('dashboard'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold bg-indigo-800 text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-chart-pie w-5"></i>
+                    <span>ផ្ទាំងគ្រប់គ្រង</span>
+                </button>
+                <button onclick="switchTab('register'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold text-indigo-200 hover:bg-indigo-900 flex items-center space-x-2">
+                    <i class="fa-solid fa-user-plus w-5"></i>
+                    <span>ចុះឈ្មោះសិស្សថ្មី</span>
+                </button>
+                <button onclick="switchTab('list'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold text-indigo-200 hover:bg-indigo-900 flex items-center space-x-2">
+                    <i class="fa-solid fa-address-book w-5"></i>
+                    <span>បញ្ជីឈ្មោះសិស្ស</span>
+                </button>
+                <!-- Logout Button for Mobile -->
+                <button onclick="handleLogout(); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-400 hover:bg-indigo-900 flex items-center space-x-2 border-t border-indigo-800/50 mt-2 pt-2">
+                    <i class="fa-solid fa-right-from-bracket w-5"></i>
+                    <span>ចាកចេញពីប្រព័ន្ធ</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 no-print">
+            <!-- DASHBOARD TAB -->
+            <div id="tab-dashboard" class="space-y-6">
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Stat 1: Total Students -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center space-x-4">
+                        <div class="p-3 rounded-xl bg-indigo-50 text-indigo-600">
+                            <i class="fa-solid fa-users text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-slate-400 font-semibold">សិស្សសរុប</span>
+                            <span id="stat-total" class="block text-xl font-bold text-indigo-950">០</span>
+                        </div>
+                    </div>
+                    <!-- Stat 2: Female Students -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center space-x-4">
+                        <div class="p-3 rounded-xl bg-rose-50 text-rose-600">
+                            <i class="fa-solid fa-venus text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-slate-400 font-semibold">សិស្សស្រីសរុប</span>
+                            <span id="stat-female" class="block text-xl font-bold text-rose-600">០</span>
+                        </div>
+                    </div>
+                    <!-- Stat 3: Grade distribution -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center space-x-4">
+                        <div class="p-3 rounded-xl bg-amber-50 text-amber-600">
+                            <i class="fa-solid fa-layer-group text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-slate-400 font-semibold">សិស្សតាមថ្នាក់</span>
+                            <span id="stat-grades" class="block text-xs font-bold text-amber-900 mt-1">ទី៧: ០ | ទី៨: ០ | ទី៩: ០</span>
+                        </div>
+                    </div>
+                    <!-- Stat 4: Special Indicators -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center space-x-4">
+                        <div class="p-3 rounded-xl bg-emerald-50 text-emerald-600">
+                            <i class="fa-solid fa-hand-holding-hand text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-slate-400 font-semibold">ស្ថានភាពពិសេស</span>
+                            <span id="stat-special" class="block text-xs font-bold text-emerald-900 mt-1">ក្រីក្រ៖ ០ | កំព្រា៖ ០</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphs / Progress Bars & Action items -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Progress list card -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
+                        <h3 class="font-bold text-xs sm:text-sm text-slate-700 flex items-center space-x-2 border-b border-slate-100 pb-3">
+                            <i class="fa-solid fa-chart-simple text-indigo-600"></i>
+                            <span>ស្ថិតិចុះឈ្មោះសិស្សលម្អិត</span>
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <!-- Types list -->
+                            <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">ប្រភេទសិស្សចូលរៀន</span>
+                                <div class="space-y-2" id="type-bars-container">
+                                    <!-- Dynamic progress bars will load here -->
+                                </div>
+                            </div>
+                            <!-- Rooms list -->
+                            <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">សិស្សតាមបន្ទប់សិក្សា</span>
+                                <div class="space-y-2" id="room-bars-container">
+                                    <!-- Dynamic progress bars will load here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fast Actions Panel -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="font-bold text-xs sm:text-sm text-slate-700 mb-3 flex items-center space-x-2">
+                                <i class="fa-solid fa-star text-amber-500"></i>
+                                <span>សកម្មភាពរហ័ស</span>
+                            </h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                ប្រព័ន្ធនេះជួយសម្រួលដល់ការប្រមូលទិន្នន័យ ការត្រួតពិនិត្យ និងការនាំចេញជាទិន្នន័យ Excel យ៉ាងងាយស្រួល។ សូមចុចប៊ូតុងខាងក្រោមដើម្បីដំណើរការភ្លាមៗ។
+                            </p>
+                        </div>
+                        <div class="space-y-2">
+                            <button type="button" onclick="switchTab('register')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors shadow-sm flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-user-plus"></i>
+                                <span>ចុះឈ្មោះសិស្សថ្មី</span>
+                            </button>
+                            <button type="button" onclick="switchTab('list')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-4 rounded-xl text-xs transition-colors flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-address-book"></i>
+                                <span>មើលបញ្ជីឈ្មោះសិស្ស</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- REGISTER STUDENT FORM TAB -->
+        <div id="tab-register" class="hidden max-w-4xl mx-auto">
+            <form id="student-form" onsubmit="handleFormSubmit(event)" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <!-- Form Header -->
+                <div class="bg-indigo-900 text-white px-6 py-4 flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold text-base flex items-center space-x-2">
+                            <i class="fa-solid fa-user-pen text-amber-400"></i>
+                            <span id="form-title">បំពេញព័ត៌មានចុះឈ្មោះសិស្សថ្មី</span>
+                        </h3>
+                        <p class="text-[10px] text-indigo-200 mt-1">សូមបំពេញព័ត៌មានស្នូលចម្បងឱ្យបានត្រឹមត្រូវ (ព័ត៌មានដែលមានសញ្ញា * គឺចាំបាច់)</p>
+                    </div>
+                    <span id="edit-id-badge" class="hidden bg-amber-500 text-indigo-950 px-2.5 py-1 rounded-lg text-[10px] font-bold"></span>
+                </div>
+
+                <!-- Form Body -->
+                <div class="p-6 space-y-6 text-xs sm:text-sm">
+                    <!-- SECTION 1: Personal Info -->
+                    <div class="space-y-4">
+                        <h4 class="font-bold text-indigo-900 border-b border-slate-100 pb-2 text-xs flex items-center space-x-1.5">
+                            <i class="fa-solid fa-circle-info text-amber-500"></i>
+                            <span>១. ព័ត៌មានផ្ទាល់ខ្លួនរបស់សិស្ស</span>
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Full name -->
+                            <div class="md:col-span-2">
+                                <label class="block text-slate-500 mb-1 font-semibold">គោត្តនាម និងនាម <span class="text-red-500">*</span></label>
+                                <input type="text" id="stu-name" required placeholder="ឧ. សុខ ពិសិដ្ឋ" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <!-- Gender -->
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">ភេទ <span class="text-red-500">*</span></label>
+                                <select id="stu-gender" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+                                    <option value="" disabled selected>-- ជ្រើសរើស ភេទ --</option>
+                                    <option value="ប្រុស">ប្រុស</option>
+                                    <option value="ស្រី">ស្រី</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Date of birth split -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">ថ្ងៃកំណើត (DD) <span class="text-red-500">*</span></label>
+                                <select id="stu-dob-day" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="" disabled selected>-- ថ្ងៃ --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">ខែកំណើត (MM) <span class="text-red-500">*</span></label>
+                                <select id="stu-dob-month" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="" disabled selected>-- ខែ --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">ឆ្នាំកំណើត (YYYY) <span class="text-red-500">*</span></label>
+                                <select id="stu-dob-year" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="" disabled selected>-- ឆ្នាំ --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">លេខសំបុត្រកំណើត</label>
+                                <input type="text" id="stu-birth-cert" placeholder="លេខ ឬកូដសំបុត្រកំណើត (បើមាន)" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
+                        <!-- Place of Birth -->
+                        <div class="space-y-2">
+                            <label class="block text-slate-500 font-semibold mb-1">ទីកន្លែងកំណើតរបស់សិស្ស (ខេត្ត/ក្រុងចាំបាច់បំពេញ) <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                <input type="text" id="stu-pob-village" placeholder="ភូមិ (ស្រេចចិត្ត)" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input type="text" id="stu-pob-commune" placeholder="ឃុំ / សង្កាត់ (ស្រេចចិត្ត)" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input type="text" id="stu-pob-district" placeholder="ស្រុក / ខណ្ឌ (ស្រេចចិត្ត)" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input type="text" id="stu-pob-province" required placeholder="ខេត្ត / រាជធានី *" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
+                        <!-- Phone number -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">លេខទូរស័ព្ទសិស្ស</label>
+                                <input type="text" id="stu-phone" placeholder="ឧ. 012345678 (បើមាន)" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">បណ្ណធានារ៉ាប់រង (លេខ ប.ស.ស បើមាន)</label>
+                                <input type="text" id="stu-insurance" placeholder="លេខបណ្ណធានារ៉ាប់រង" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: Academic Info -->
+                    <div class="space-y-4 pt-4 border-t border-slate-100">
+                        <h4 class="font-bold text-indigo-900 border-b border-slate-100 pb-2 text-xs flex items-center space-x-1.5">
+                            <i class="fa-solid fa-graduation-cap text-amber-500"></i>
+                            <span>២. ព័ត៌មានសិក្សា</span>
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- Grade -->
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">ចូលរៀនថ្នាក់ទី <span class="text-red-500">*</span></label>
+                                <select id="stu-grade" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="" disabled selected>-- ជ្រើសរើស ថ្នាក់ --</option>
+                                    <option value="ថ្នាក់ទី 7">ថ្នាក់ទី 7</option>
+                                    <option value="ថ្នាក់ទី 8">ថ្នាក់ទី 8</option>
+                                    <option value="ថ្នាក់ទី 9">ថ្នាក់ទី 9</option>
+                                </select>
+                            </div>
+                            <!-- Room -->
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">បន្ទប់ <span class="text-red-500">*</span></label>
+                                <select id="stu-room" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="" disabled selected>-- ជ្រើសរើស បន្ទប់ --</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                </select>
+                            </div>
+                            <!-- Student Type -->
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">ប្រភេទសិស្ស <span class="text-red-500">*</span></label>
+                                <select id="stu-type" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="" disabled selected>-- ជ្រើសរើស ប្រភេទ --</option>
+                                    <option value="សិស្សចូលថ្មី">សិស្សចូលថ្មី</option>
+                                    <option value="សិស្សឡើងថ្នាក់">សិស្សឡើងថ្នាក់</option>
+                                    <option value="ផ្ទេរចូល">ផ្ទេរចូល</option>
+                                    <option value="ត្រួត">ត្រួត</option>
+                                    <option value="ចូលរៀនឡើងវិញ">ចូលរៀនឡើងវិញ</option>
+                                </select>
+                            </div>
+                            <!-- Condition -->
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">លក្ខខណ្ឌ <span class="text-red-500">*</span></label>
+                                <select id="stu-condition" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="" disabled selected>-- ជ្រើសរើស លក្ខខណ្ឌ --</option>
+                                    <option value="សិស្សដើមឆ្នាំ">សិស្សដើមឆ្នាំ</option>
+                                    <option value="សិស្សចូលបន្ថែម">សិស្សចូលបន្ថែម</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <!-- School Origin -->
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">មកពីសាលារៀន <span class="text-red-500">*</span></label>
+                                <select id="stu-origin" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="" disabled selected>-- ជ្រើសរើស ប្រភពសាលា --</option>
+                                    <option value="សាលាគោលដៅ">សាលាគោលដៅ</option>
+                                    <option value="សាលាក្រៅគោលដៅ">សាលាក្រៅគោលដៅ</option>
+                                </select>
+                            </div>
+                            <!-- Primary School Type -->
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">សាលាបឋមសិក្សា <span class="text-red-500">*</span></label>
+                                <select id="stu-primary-type" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="" disabled selected>-- ជ្រើសរើស ប្រភេទ --</option>
+                                    <option value="បឋមចំណុះ">បឋមចំណុះ</option>
+                                    <option value="បឋមក្រៅចំណុះ">បឋមក្រៅចំណុះ</option>
+                                    <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                                </select>
+                            </div>
+                            <!-- Primary School Name -->
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">ឈ្មោះសាលាបឋមសិក្សា <span class="text-red-500">*</span></label>
+                                <input type="text" id="stu-primary-name" required placeholder="ឈ្មោះសាលាបឋមសិក្សាបង្គោល" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: Parent & Family Background -->
+                    <div class="space-y-4 pt-4 border-t border-slate-100">
+                        <h4 class="font-bold text-indigo-900 border-b border-slate-100 pb-2 text-xs flex items-center space-x-1.5">
+                            <i class="fa-solid fa-users-viewfinder text-amber-500"></i>
+                            <span>៣. ព័ត៌មានឪពុកម្តាយ និងអាសយដ្ឋាន</span>
+                        </h4>
+                        <!-- Father details -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">ឈ្មោះឪពុក <span class="text-red-500">*</span></label>
+                                <input type="text" id="stu-father-name" required placeholder="ឈ្មោះឪពុក (ឬសរសេរ 'បាត់បង់ជីវិត')" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">មុខរបរឪពុក</label>
+                                <input type="text" id="stu-father-job" placeholder="មុខរបរឪពុក (ស្រេចចិត្ត)" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">លេខទូរស័ព្ទឪពុក</label>
+                                <input type="text" id="stu-father-phone" placeholder="លេខទូរស័ព្ទឪពុក (ស្រេចចិត្ត)" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                        <!-- Mother details -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">ឈ្មោះម្តាយ <span class="text-red-500">*</span></label>
+                                <input type="text" id="stu-mother-name" required placeholder="ឈ្មោះម្តាយ (ឬសរសេរ 'បាត់បង់ជីវិត')" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">មុខរបរម្តាយ</label>
+                                <input type="text" id="stu-mother-job" placeholder="មុខរបរម្តាយ (ស្រេចចិត្ត)" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">លេខទូរស័ព្ទម្តាយ</label>
+                                <input type="text" id="stu-mother-phone" placeholder="លេខទូរស័ព្ទម្តាយ (ស្រេចចិត្ត)" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                        <!-- Current Address -->
+                        <div>
+                            <label class="block text-slate-500 mb-1 font-semibold">អាសយដ្ឋានបច្ចុប្បន្ន <span class="text-red-500">*</span></label>
+                            <textarea id="stu-address" required rows="2" placeholder="ផ្ទះលេខ, ផ្លូវ, ភូមិ, ឃុំ, ស្រុក, ខេត្ត" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 4: Special Indicators -->
+                    <div class="space-y-4 pt-4 border-t border-slate-100">
+                        <h4 class="font-bold text-indigo-900 border-b border-slate-100 pb-2 text-xs flex items-center space-x-1.5">
+                            <i class="fa-solid fa-hand-holding-hand text-amber-500"></i>
+                            <span>៤. ស្ថានភាពពិសេស និងតម្រូវការ</span>
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Orphan Status -->
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">កំព្រា <span class="text-red-500">*</span></label>
+                                <select id="stu-orphan" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="គ្មាន">គ្មាន</option>
+                                    <option value="កំព្រាឪពុក">កំព្រាឪពុក</option>
+                                    <option value="កំព្រាម្តាយ">កំព្រាម្តាយ</option>
+                                    <option value="កំព្រាទាំងពីរ">កំព្រាទាំងពីរ</option>
+                                </select>
+                            </div>
+                            <!-- Poverty/Poor Card Status -->
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">បណ្ណក្រីក្រ <span class="text-red-500">*</span></label>
+                                <select id="stu-poor-type" required onchange="togglePoorIdInput()" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                    <option value="គ្មាន">គ្មាន</option>
+                                    <option value="ក្រីក្រកម្រិត១ (ក្រ១)">ក្រីក្រកម្រិត១ (ក្រ១)</option>
+                                    <option value="ក្រីក្រកម្រិត២ (ក្រ២)">ក្រីក្រកម្រិត២ (ក្រ២)</option>
+                                </select>
+                            </div>
+                            <!-- Poor ID Number -->
+                            <div>
+                                <label class="block text-slate-500 mb-1 font-semibold">លេខបណ្ណក្រីក្រ</label>
+                                <input type="text" id="stu-poor-id" disabled placeholder="បញ្ចូលលេខបណ្ណក្រីក្រ បើមាន" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+                            </div>
+                        </div>
+                        <!-- Disability Type -->
+                        <div>
+                            <label class="block text-slate-500 mb-1 font-semibold">ប្រភេទពិការភាព</label>
+                            <input type="text" id="stu-disability" placeholder="បញ្ជាក់ពីប្រភេទពិការភាព (បើគ្មាន សូមទុកទទេ)" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Footer -->
+                <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end space-x-2">
+                    <button type="button" onclick="cancelFormEdit()" class="px-4 py-2 border border-slate-200 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+                        បដិសេធ
+                    </button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2 rounded-xl transition-colors shadow-sm">
+                        <i class="fa-solid fa-circle-check mr-1.5"></i>
+                        <span id="submit-btn-text">រក្សាទុកការចុះឈ្មោះ</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- STUDENT DIRECTORY TAB -->
+        <div id="tab-list" class="hidden space-y-4">
+            <!-- Filtering, Searching and Controls Panel -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex-grow flex flex-col sm:flex-row gap-2">
+                    <!-- Text Search bar -->
+                    <div class="relative flex-grow">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm"></i>
+                        <input type="text" id="search-input" onkeyup="filterDirectory()" placeholder="ស្វែងរកឈ្មោះសិស្ស លេខសំបុត្រ ឬទូរស័ព្ទ..." class="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <!-- Filter Grade -->
+                    <select id="filter-grade" onchange="filterDirectory()" class="px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none bg-white">
+                        <option value="">-- គ្រប់ថ្នាក់ --</option>
+                        <option value="ថ្នាក់ទី 7">ថ្នាក់ទី 7</option>
+                        <option value="ថ្នាក់ទី 8">ថ្នាក់ទី 8</option>
+                        <option value="ថ្នាក់ទី 9">ថ្នាក់ទី 9</option>
+                    </select>
+                    <!-- Filter Room -->
+                    <select id="filter-room" onchange="filterDirectory()" class="px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none bg-white">
+                        <option value="">-- គ្រប់បន្ទប់ --</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openBackupModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 shadow-sm transition-colors">
+                        <i class="fa-solid fa-database"></i>
+                        <span>បម្រុងទុក & ស្ដារទិន្នន័យ</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 shadow-sm transition-colors">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>ទាញយក Excel/CSV</span>
+                    </button>
+                    <button onclick="triggerDeleteAll()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 shadow-sm transition-colors">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>លុបទិន្នន័យទាំងអស់</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Student Table Container -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-indigo-900/5 text-indigo-950 font-bold border-b border-slate-100">
+                                <th class="p-3 text-center">អត្តលេខ</th>
+                                <th class="p-3">គោត្តនាម - នាម</th>
+                                <th class="p-3 text-center">ភេទ</th>
+                                <th class="p-3 text-center">ថ្ងៃខែឆ្នាំកំណើត</th>
+                                <th class="p-3 text-center">ថ្នាក់ទី</th>
+                                <th class="p-3 text-center">បន្ទប់</th>
+                                <th class="p-3">ប្រភេទសិស្ស</th>
+                                <th class="p-3 text-center">បណ្ណក្រីក្រ</th>
+                                <th class="p-3 text-center">សកម្មភាព</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-table-body" class="divide-y divide-slate-100">
+                            <!-- Dynamic Table Content will generate here -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Table Empty State -->
+                <div id="table-empty-state" class="hidden p-8 text-center text-slate-400">
+                    <i class="fa-regular fa-folder-open text-4xl mb-2 text-slate-300 block"></i>
+                    <span>មិនមានទិន្នន័យសិស្សត្រូវបានរកឃើញឡើយ</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- App Footer -->
+    <footer class="bg-white border-t border-slate-100 py-4 mt-auto text-center text-[10px] text-slate-400 no-print">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© ២០២៦ ប្រព័ន្ធចុះឈ្មោះ និងគ្រប់គ្រងសិស្សសាលារៀនជំនាន់ថ្មី | ភាសាខ្មែរទំនើប</p>
+            <p class="mt-1" id="current-date-txt"></p>
+        </div>
+    </footer>
+    </div> <!-- END OF app-container -->
+
+    <!-- STUDENT DETAILS MODAL -->
+    <div id="details-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 items-center justify-center p-4 hidden no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Header -->
+            <div class="bg-indigo-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-address-card text-yellow-400 text-xl"></i>
+                    <h3 class="font-bold text-base">ព័ត៌មានលម្អិតរបស់សិស្ស</h3>
+                </div>
+                <button onclick="closeDetailsModal()" class="text-white/80 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <!-- Body Content -->
+            <div class="p-6 overflow-y-auto space-y-6 text-xs sm:text-sm" id="details-modal-body">
+                <!-- Data populated dynamically via Javascript -->
+            </div>
+            <!-- Footer -->
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end space-x-2">
+                <button onclick="printStudentSlip()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 shadow-sm transition-colors">
+                    <i class="fa-solid fa-print"></i>
+                    <span>បោះពុម្ពបង្កាន់ដៃ</span>
+                </button>
+                <button onclick="closeDetailsModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+                    បិទផ្ទាំងនេះ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BACKUP & RESTORE MODAL -->
+    <div id="backup-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 items-center justify-center p-4 hidden no-print">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Modal Header -->
+            <div class="bg-indigo-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-database text-yellow-400 text-xl"></i>
+                    <h3 class="font-bold text-base">ការគ្រប់គ្រង Backup និងស្ដារទិន្នន័យ</h3>
+                </div>
+                <button onclick="closeBackupModal()" class="text-white/80 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto space-y-6 text-sm">
+                <!-- Auto-Backup Alert -->
+                <div id="auto-backup-section" class="bg-amber-50 border border-amber-200 rounded-xl p-4 hidden">
+                    <div class="flex space-x-3">
+                        <div class="text-amber-600"><i class="fa-solid fa-clock-rotate-left text-lg"></i></div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-amber-900 text-xs">រកឃើញការ Backup ស្វ័យប្រវត្តិមុនពេលលុបចុងក្រោយ!</h4>
+                            <p class="text-xs text-amber-700 mt-1" id="auto-backup-info">មិនមានទិន្នន័យលុបចុងក្រោយទេ។</p>
+                            <button onclick="restoreAutoBackup()" class="mt-3 bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center space-x-1 shadow-sm transition-colors">
+                                <i class="fa-solid fa-trash-arrow-up"></i>
+                                <span>ស្ដារទិន្នន័យដែលបានលុបត្រឡប់មកវិញ</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export & Import Files -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">ការផ្ទេរទិន្នន័យតាមរយៈឯកសារ (JSON File)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Export JSON -->
+                        <div class="border border-slate-200 rounded-xl p-4 text-center hover:bg-slate-50 transition-colors">
+                            <div class="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                                <i class="fa-solid fa-file-export"></i>
+                            </div>
+                            <h5 class="font-bold text-slate-800 text-xs">ទាញយកឯកសារបម្រុងទុក</h5>
+                            <p class="text-[10px] text-slate-400 mt-1 mb-3">រក្សាទិន្នន័យទាំងអស់ជាឯកសារ .json</p>
+                            <button onclick="exportJSONBackup()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-1.5 px-3 rounded-lg text-xs transition-colors">
+                                ទាញយកឯកសារ (.json)
+                            </button>
+                        </div>
+                        
+                        <!-- Import JSON -->
+                        <div class="border border-slate-200 rounded-xl p-4 text-center hover:bg-slate-50 transition-colors relative">
+                            <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                                <i class="fa-solid fa-file-import"></i>
+                            </div>
+                            <h5 class="font-bold text-slate-800 text-xs">បញ្ចូលទិន្នន័យពីឯកសារ</h5>
+                            <p class="text-[10px] text-slate-400 mt-1 mb-3">ជ្រើសរើសឯកសារ .json ដើម្បីស្ដារឡើងវិញ</p>
+                            <label class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 px-3 rounded-lg text-xs transition-colors cursor-pointer text-center">
+                                <span>បញ្ចូលឯកសារ (.json)</span>
+                                <input type="file" id="import-json-file" accept=".json" onchange="importJSONBackup(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Local Storage Slots -->
+                <div class="border-t border-slate-100 pt-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">ចំណុចរក្សាក្នុងកម្មវិធី (Local Slots)</h4>
+                        <button onclick="createLocalSlotBackup()" class="text-xs text-indigo-600 hover:text-indigo-800 font-bold flex items-center space-x-1">
+                            <i class="fa-solid fa-circle-plus"></i>
+                            <span>បង្កើតចំណុចរក្សាទុកថ្មី</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Slots list -->
+                    <div id="backup-slots-container" class="space-y-2">
+                        <!-- Dynamic slots filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end">
+                <button onclick="closeBackupModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+                    បិទផ្ទាំងនេះ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION MODAL -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 items-center justify-center p-4 hidden no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-5 text-center space-y-4">
+            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-slate-800 text-base" id="confirm-title">បញ្ជាក់ប្រតិបត្តិការ</h3>
+                <p class="text-slate-500 text-xs mt-1.5" id="confirm-message">តើអ្នកពិតជាចង់អនុវត្តសកម្មភាពនេះមែនដែរឬទេ?</p>
+            </div>
+            <div class="flex justify-center space-x-2 pt-2 text-xs">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 border border-slate-200 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+                    បោះបង់
+                </button>
+                <button id="confirm-yes-btn" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-xl transition-colors shadow-sm">
+                    យល់ព្រម
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Popup Notifications -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl z-50 flex items-center space-x-3 border border-slate-800 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-2 text-xs no-print">
+        <span id="toast-icon" class="text-emerald-400 text-base"><i class="fa-solid fa-circle-check"></i></span>
+        <div>
+            <span class="block font-bold text-white" id="toast-title">ជោគជ័យ</span>
+            <span class="block text-slate-400 mt-0.5" id="toast-message">ព័ត៌មានត្រូវបានរក្សាទុកដោយជោគជ័យ</span>
+        </div>
+    </div>
+
+    <!-- CUSTOM PRINT SLIP LAYOUT -->
+    <div id="print-slip" class="hidden print-only p-8 max-w-4xl mx-auto space-y-6">
+        <div class="text-center space-y-1 border-b pb-4">
+            <h1 class="font-bold text-xl">ព្រះរាជាណាចក្រកម្ពុជា</h1>
+            <h2 class="font-semibold text-sm tracking-widest">ជាតិ សាសនា ព្រះមហាក្សត្រ</h2>
+            <div class="text-xs italic">សាលារៀនជំនាន់ថ្មី • បង្កាន់ដៃប្រវត្តិរូបសិស្ស</div>
+        </div>
+
+        <div class="flex justify-between items-start pt-4">
+            <div>
+                <span class="block font-bold text-sm" id="print-school-title">ព័ត៌មានការចុះឈ្មោះសិក្សា</span>
+                <span class="block text-xs text-slate-500" id="print-date">ថ្ងៃខែឆ្នាំបោះពុម្ព៖ - </span>
+            </div>
+            <div class="border px-4 py-1 rounded text-xs font-bold" id="print-stu-id">អត្តលេខ៖ - </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-x-8 gap-y-4 pt-4 text-xs" id="print-slip-details">
+            <!-- Programmatically populated in print state -->
+        </div>
+
+        <div class="flex justify-between items-center pt-16 text-center text-xs">
+            <div class="w-1/3">
+                <span class="block">រៀបចំដោយ</span>
+                <span class="block mt-16 font-bold">(ហត្ថលេខា និងឈ្មោះ)</span>
+            </div>
+            <div class="w-1/3">
+                <span class="block">អាណាព្យាបាលសិស្ស</span>
+                <span class="block mt-16 font-bold">(ហត្ថលេខា និងឈ្មោះ)</span>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const dummyStudents = [
+            {
+                id: "STU-1001",
+                name: "សុខ ពិសិដ្ឋ",
+                gender: "ប្រុស",
+                dobDay: "12",
+                dobMonth: "05",
+                dobYear: "2012",
+                grade: "ថ្នាក់ទី 7",
+                room: "A",
+                studentType: "សិស្សចូលថ្មី",
+                condition: "សិស្សដើមឆ្នាំ",
+                schoolOrigin: "សាលាគោលដៅ",
+                primarySchoolType: "បឋមចំណុះ",
+                primarySchoolName: "សាលាបឋមសិក្សាវត្តភ្នំ",
+                disabilityType: "គ្មាន",
+                orphanStatus: "គ្មាន",
+                poorCardType: "គ្មាន",
+                poorCardNumber: "",
+                insuranceNumber: "INS-991204",
+                birthCertificateNumber: "BC-889012",
+                studentPhone: "012345678",
+                pobVillage: "រកាក្រោម",
+                pobCommune: "ទន្លេបាសាក់",
+                pobDistrict: "ចំការមន",
+                pobProvince: "ភ្នំពេញ",
+                fatherName: "សុខ ជា",
+                fatherJob: "អាជីវករ",
+                fatherPhone: "099887766",
+                motherName: "ចាន់ ធីតា",
+                motherJob: "គ្រូបង្រៀន",
+                motherPhone: "088776655",
+                currentAddress: "ផ្ទះលេខ ១២ ផ្លូវព្រះនរោត្តម សង្កាត់ទន្លេបាសាក់ ខណ្ឌចំការមន ភ្នំពេញ"
+            },
+            {
+                id: "STU-1002",
+                name: "ចាន់ ស្រីនាថ",
+                gender: "ស្រី",
+                dobDay: "28",
+                dobMonth: "10",
+                dobYear: "2011",
+                grade: "ថ្នាក់ទី 8",
+                room: "B",
+                studentType: "សិស្សឡើងថ្នាក់",
+                condition: "សិស្សដើមឆ្នាំ",
+                schoolOrigin: "សាលាគោលដៅ",
+                primarySchoolType: "បឋមចំណុះ",
+                primarySchoolName: "សាលាបឋមសិក្សាចតុមុខ",
+                disabilityType: "គ្មាន",
+                orphanStatus: "កំព្រាឪពុក",
+                poorCardType: "ក្រីក្រកម្រិត២ (ក្រ២)",
+                poorCardNumber: "PR-88290",
+                insuranceNumber: "",
+                birthCertificateNumber: "BC-11204",
+                studentPhone: "098765432",
+                pobVillage: "សាមគ្គី",
+                pobCommune: "ជ្រោយចង្វារ",
+                pobDistrict: "ជ្រោយចង្វារ",
+                pobProvince: "ភ្នំពេញ",
+                fatherName: "ចាន់ ដារ៉ា (បាត់បង់ជីវិត)",
+                fatherJob: "គ្មាន",
+                fatherPhone: "គ្មាន",
+                motherName: "លី សុភី",
+                motherJob: "កាត់ដេរ",
+                motherPhone: "015243546",
+                currentAddress: "ភូមិសាមគ្គី សង្កាត់ជ្រោយចង្វារ ខណ្ឌជ្រោយចង្វារ ភ្នំពេញ"
+            }
+        ];
+
+        // System State Variables
+        let students = [];
+        let activeTab = 'dashboard';
+        const appId = 'student_reg_sys_v13';
+        let pendingDeleteId = null;
+        let editingStudentId = null; 
+
+        // Login Processing Function
+        function processLogin(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('login-username').value;
+            const passwordInput = document.getElementById('login-password').value;
+            const errorDiv = document.getElementById('login-error');
+
+            if (usernameInput === 'Chheuteal' && passwordInput === '12345') {
+                errorDiv.classList.add('hidden');
+                sessionStorage.setItem(appId + '_logged_in', 'true');
+                showApp();
+                
+                // Clear login form fields
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+            } else {
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        // Logout Processing Function
+        function handleLogout() {
+            sessionStorage.removeItem(appId + '_logged_in');
+            showLogin();
+        }
+
+        // Helper to display App Screen
+        function showApp() {
+            document.getElementById('login-container').classList.add('hidden');
+            document.getElementById('app-container').classList.remove('hidden');
+            
+            // Render actual student dashboard and directory
+            refreshDashboard();
+            renderStudentTable();
+        }
+
+        // Helper to display Login Screen
+        function showLogin() {
+            document.getElementById('login-container').classList.remove('hidden');
+            document.getElementById('app-container').classList.add('hidden');
+        }
+
+        // Initialize application state safely
+        window.onload = function() {
+            try {
+                // Generate dropdown menus
+                generateDOBDropdowns();
+
+                // Load existing data from localStorage safely or fallback to dummy data
+                const savedData = localStorage.getItem(appId + '_students');
+                if (savedData) {
+                    try {
+                        students = JSON.parse(savedData);
+                        if (!Array.isArray(students)) {
+                            students = JSON.parse(JSON.stringify(dummyStudents));
+                        }
+                    } catch (jsonErr) {
+                        console.warn("localStorage data corrupted, resetting to defaults...");
+                        students = JSON.parse(JSON.stringify(dummyStudents));
+                    }
+                } else {
+                    students = JSON.parse(JSON.stringify(dummyStudents));
+                    localStorage.setItem(appId + '_students', JSON.stringify(students));
+                }
+                
+                // Check Session Login Status
+                if (sessionStorage.getItem(appId + '_logged_in') === 'true') {
+                    showApp();
+                } else {
+                    showLogin();
+                }
+                
+                // Update live footer date to Khmer
+                document.getElementById('current-date-txt').innerText = getKhmerDateString();
+
+                // Check for active auto backups on startup
+                checkAutoBackupState();
+            } catch (startupErr) {
+                console.error("Critical error during application setup:", startupErr);
+            }
+        };
+
+        // Populate days, months and years in forms
+        function generateDOBDropdowns() {
+            const daySelect = document.getElementById('stu-dob-day');
+            const monthSelect = document.getElementById('stu-dob-month');
+            const yearSelect = document.getElementById('stu-dob-year');
+
+            if (!daySelect || !monthSelect || !yearSelect) return;
+
+            daySelect.innerHTML = '<option value="" disabled selected>-- ថ្ងៃ --</option>';
+            monthSelect.innerHTML = '<option value="" disabled selected>-- ខែ --</option>';
+            yearSelect.innerHTML = '<option value="" disabled selected>-- ឆ្នាំ --</option>';
+
+            // Generate days 1-31
+            for (let d = 1; d <= 31; d++) {
+                const dayStr = d < 10 ? '0' + d : d.toString();
+                const option = new Option(toKhmerNum(dayStr), dayStr);
+                daySelect.add(option);
+            }
+
+            // Generate months 1-12
+            const khmerMonths = ["មករា (01)", "កុម្ភៈ (02)", "មីនា (03)", "មេសា (04)", "ឧសភា (05)", "មិថុនា (06)", "កក្កដា (07)", "សីហា (08)", "កញ្ញា (09)", "តុលា (10)", "វិច្ឆិកា (11)", "ធ្នូ (12)"];
+            for (let m = 1; m <= 12; m++) {
+                const monthVal = m < 10 ? '0' + m : m.toString();
+                const option = new Option(khmerMonths[m-1], monthVal);
+                monthSelect.add(option); // FIXED: Changed daySelect.add to monthSelect.add
+            }
+
+            // Generate years (2000 to 2026)
+            const currentYear = 2026;
+            for (let y = currentYear; y >= 2000; y--) {
+                const option = new Option(toKhmerNum(y.toString()), y.toString());
+                yearSelect.add(option);
+            }
+        }
+
+        // Translator helper functions
+        function toKhmerNum(num) {
+            if (num === null || num === undefined) return '';
+            const khmerNums = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+            return num.toString().replace(/\d/g, d => khmerNums[d]);
+        }
+
+        function getKhmerDateString() {
+            const d = new Date();
+            const days = ["អាទិត្យ", "ចន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
+            const months = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
+            return "ថ្ងៃ" + days[d.getDay()] + " ទី" + toKhmerNum(d.getDate()) + " ខែ" + months[d.getMonth()] + " ឆ្នាំ" + toKhmerNum(d.getFullYear());
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                icon.className = "fa-solid fa-xmark text-xl";
+            } else {
+                menu.classList.add('hidden');
+                icon.className = "fa-solid fa-bars text-xl";
+            }
+        }
+
+        // Screen switching mechanism
+        function switchTab(tabId) {
+            activeTab = tabId;
+            
+            // Hide all tabs
+            document.getElementById('tab-dashboard').classList.add('hidden');
+            document.getElementById('tab-register').classList.add('hidden');
+            document.getElementById('tab-list').classList.add('hidden');
+            
+            // Show requested tab
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            // Reset navigation tab button classes
+            const tabs = ['dashboard', 'register', 'list'];
+            tabs.forEach(t => {
+                const navBtn = document.getElementById('nav-' + t);
+                if (navBtn) {
+                    if (t === tabId) {
+                        navBtn.className = "px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 bg-indigo-800 text-white shadow-sm flex items-center space-x-1.5";
+                    } else {
+                        navBtn.className = "px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 text-indigo-100 hover:bg-indigo-800 hover:text-white flex items-center space-x-1.5";
+                    }
+                }
+            });
+
+            if (tabId === 'dashboard') {
+                refreshDashboard();
+            } else if (tabId === 'list') {
+                renderStudentTable();
+            }
+        }
+
+        // Toggle Poor ID conditional disable field state
+        function togglePoorIdInput() {
+            const poorType = document.getElementById('stu-poor-type').value;
+            const poorIdInput = document.getElementById('stu-poor-id');
+            if (poorType === 'គ្មាន') {
+                poorIdInput.value = '';
+                poorIdInput.disabled = true;
+                poorIdInput.classList.add('bg-slate-50');
+            } else {
+                poorIdInput.disabled = false;
+                poorIdInput.classList.remove('bg-slate-50');
+            }
+        }
+
+        // Dashboard Refresh and Stat calculation
+        function refreshDashboard() {
+            try {
+                const total = students.length;
+                const femaleCount = students.filter(s => s.gender === 'ស្រី').length;
+                
+                const g7 = students.filter(s => s.grade === 'ថ្នាក់ទី 7').length;
+                const g8 = students.filter(s => s.grade === 'ថ្នាក់ទី 8').length;
+                const g9 = students.filter(s => s.grade === 'ថ្នាក់ទី 9').length;
+
+                const poor = students.filter(s => s.poorCardType !== 'គ្មាន').length;
+                const orphan = students.filter(s => s.orphanStatus !== 'គ្មាន').length;
+
+                // Write metrics
+                document.getElementById('stat-total').innerText = toKhmerNum(total);
+                document.getElementById('stat-female').innerText = toKhmerNum(femaleCount);
+                document.getElementById('stat-grades').innerText = "ទី៧: " + toKhmerNum(g7) + " | ទី៨: " + toKhmerNum(g8) + " | ទី៩: " + toKhmerNum(g9);
+                document.getElementById('stat-special').innerText = "ក្រីក្រ៖ " + toKhmerNum(poor) + " | កំព្រា៖ " + toKhmerNum(orphan);
+
+                // Populate Student Type Progress Bars
+                const typesContainer = document.getElementById('type-bars-container');
+                typesContainer.innerHTML = '';
+                const types = ["សិស្សចូលថ្មី", "សិស្សឡើងថ្នាក់", "ផ្ទេរចូល", "ត្រួត", "ចូលរៀនឡើងវិញ"];
+                types.forEach(type => {
+                    const count = students.filter(s => s.studentType === type).length;
+                    const percentage = total > 0 ? (count / total) * 100 : 0;
+                    typesContainer.appendChild(createProgressBar(type, count, percentage, 'bg-indigo-600'));
+                });
+
+                // Populate Student Room Progress Bars
+                const roomsContainer = document.getElementById('room-bars-container');
+                roomsContainer.innerHTML = '';
+                const rooms = ["A", "B", "C", "D"];
+                rooms.forEach(room => {
+                    const count = students.filter(s => s.room === room).length;
+                    const percentage = total > 0 ? (count / total) * 100 : 0;
+                    roomsContainer.appendChild(createProgressBar("បន្ទប់ " + room, count, percentage, 'bg-amber-500'));
+                });
+            } catch (dashErr) {
+                console.error("Error updating dashboard view:", dashErr);
+            }
+        }
+
+        // Generates dynamic progress bar elements
+        function createProgressBar(label, count, percentage, colorClass) {
+            const div = document.createElement('div');
+            div.className = "space-y-1";
+            div.innerHTML = `
+                <div class="flex justify-between text-[10px] font-bold text-slate-600">
+                    <span>${label}</span>
+                    <span>${toKhmerNum(count)} នាក់ (${toKhmerNum(Math.round(percentage)) || '០'}%)</span>
+                </div>
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                    <div class="${colorClass} h-full transition-all duration-500" style="width: ${percentage}%"></div>
+                </div>
+            `; // FIXED: Changed unquoted Khmer digit ០ identifier into a string '០'
+            return div;
+        }
+
+        // Render Student list into table
+        function renderStudentTable(targetList = students) {
+            const tbody = document.getElementById('student-table-body');
+            const emptyState = document.getElementById('table-empty-state');
+            
+            if (!tbody || !emptyState) return;
+            tbody.innerHTML = '';
+
+            if (targetList.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            targetList.forEach(student => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                
+                // Set poor card badge
+                let poorBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">គ្មាន</span>';
+                if (student.poorCardType === "ក្រីក្រកម្រិត១ (ក្រ១)") {
+                    poorBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-red-100 text-red-700">ក្រ១</span>';
+                } else if (student.poorCardType === "ក្រីក្រកម្រិត២ (ក្រ២)") {
+                    poorBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-700">ក្រ២</span>';
+                }
+
+                tr.innerHTML = `
+                    <td class="p-3 text-center font-bold text-slate-500">${toKhmerNum(student.id)}</td>
+                    <td class="p-3 font-semibold text-indigo-950">${student.name}</td>
+                    <td class="p-3 text-center">${student.gender}</td>
+                    <td class="p-3 text-center">${toKhmerNum(student.dobDay)}/${toKhmerNum(student.dobMonth)}/${toKhmerNum(student.dobYear)}</td>
+                    <td class="p-3 text-center font-semibold text-indigo-800">${toKhmerNum(student.grade)}</td>
+                    <td class="p-3 text-center font-bold text-amber-600">${student.room}</td>
+                    <td class="p-3">${student.studentType}</td>
+                    <td class="p-3 text-center">${poorBadge}</td>
+                    <td class="p-3 text-center">
+                        <div class="flex items-center justify-center space-x-1">
+                            <button onclick="viewStudentDetails('${student.id}')" title="មើលព័ត៌មានលម្អិត" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 p-1.5 rounded-lg transition-colors">
+                                <i class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                            <button onclick="editStudent('${student.id}')" title="កែប្រែ" class="bg-amber-50 hover:bg-amber-100 text-amber-700 p-1.5 rounded-lg transition-colors">
+                                <i class="fa-solid fa-user-pen text-xs"></i>
+                            </button>
+                            <button onclick="triggerDeleteStudent('${student.id}')" title="លុប" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-1.5 rounded-lg transition-colors">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Live filtration directory
+        function filterDirectory() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const gradeFilter = document.getElementById('filter-grade').value;
+            const roomFilter = document.getElementById('filter-room').value;
+
+            const filtered = students.filter(student => {
+                const matchesSearch = student.name.toLowerCase().includes(query) || 
+                                      student.id.toLowerCase().includes(query) ||
+                                      (student.studentPhone && student.studentPhone.includes(query)) ||
+                                      (student.birthCertificateNumber && student.birthCertificateNumber.includes(query));
+                
+                const matchesGrade = gradeFilter === "" ? true : student.grade === gradeFilter;
+                const matchesRoom = roomFilter === "" ? true : student.room === roomFilter;
+
+                return matchesSearch && matchesGrade && matchesRoom;
+            });
+
+            renderStudentTable(filtered);
+        }
+
+        // Process form submission (Handles both register and edit/update)
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            try {
+                const name = document.getElementById('stu-name').value.trim();
+                const gender = document.getElementById('stu-gender').value;
+                const dobDay = document.getElementById('stu-dob-day').value;
+                const dobMonth = document.getElementById('stu-dob-month').value;
+                const dobYear = document.getElementById('stu-dob-year').value;
+                const birthCertificateNumber = document.getElementById('stu-birth-cert').value.trim();
+                
+                const pobVillage = document.getElementById('stu-pob-village').value.trim();
+                const pobCommune = document.getElementById('stu-pob-commune').value.trim();
+                const pobDistrict = document.getElementById('stu-pob-district').value.trim();
+                const pobProvince = document.getElementById('stu-pob-province').value.trim();
+                
+                const studentPhone = document.getElementById('stu-phone').value.trim();
+                const insuranceNumber = document.getElementById('stu-insurance').value.trim();
+                
+                const grade = document.getElementById('stu-grade').value;
+                const room = document.getElementById('stu-room').value;
+                const studentType = document.getElementById('stu-type').value;
+                const condition = document.getElementById('stu-condition').value;
+                const schoolOrigin = document.getElementById('stu-origin').value;
+                const primarySchoolType = document.getElementById('stu-primary-type').value;
+                const primarySchoolName = document.getElementById('stu-primary-name').value.trim();
+                
+                const fatherName = document.getElementById('stu-father-name').value.trim();
+                const fatherJob = document.getElementById('stu-father-job').value.trim();
+                const fatherPhone = document.getElementById('stu-father-phone').value.trim();
+                
+                const motherName = document.getElementById('stu-mother-name').value.trim();
+                const motherJob = document.getElementById('stu-mother-job').value.trim();
+                const motherPhone = document.getElementById('stu-mother-phone').value.trim();
+                
+                const currentAddress = document.getElementById('stu-address').value.trim();
+                
+                const orphanStatus = document.getElementById('stu-orphan').value;
+                const poorCardType = document.getElementById('stu-poor-type').value;
+                const poorCardNumber = document.getElementById('stu-poor-id').value.trim();
+                const disabilityType = document.getElementById('stu-disability').value.trim() || 'គ្មាន';
+
+                // Check if editing or registering
+                if (editingStudentId !== null) {
+                    // UPDATE action
+                    const idx = students.findIndex(s => s.id === editingStudentId);
+                    if (idx !== -1) {
+                        students[idx] = {
+                            id: editingStudentId,
+                            name, gender, dobDay, dobMonth, dobYear, birthCertificateNumber,
+                            pobVillage, pobCommune, pobDistrict, pobProvince,
+                            studentPhone, insuranceNumber, grade, room, studentType, condition,
+                            schoolOrigin, primarySchoolType, primarySchoolName,
+                            fatherName, fatherJob, fatherPhone, motherName, motherJob, motherPhone,
+                            currentAddress, orphanStatus, poorCardType, poorCardNumber, disabilityType
+                        };
+                        showToast("កែប្រែជោគជ័យ", "ព័ត៌មានរបស់សិស្ស " + name + " ត្រូវបានកែប្រែដោយជោគជ័យ។", "success");
+                    }
+                } else {
+                    // REGISTER action - Robust ID generator (Filters NaN / Bad values safely)
+                    const validIds = students
+                        .map(s => {
+                            const parts = s.id ? s.id.split('-') : [];
+                            const num = parts.length > 1 ? parseInt(parts[1]) : NaN;
+                            return isNaN(num) ? null : num;
+                        })
+                        .filter(val => val !== null);
+
+                    const nextIdVal = validIds.length > 0 ? Math.max(...validIds) + 1 : 1001;
+                    const newId = "STU-" + nextIdVal;
+
+                    const newStudent = {
+                        id: newId,
+                        name, gender, dobDay, dobMonth, dobYear, birthCertificateNumber,
+                        pobVillage, pobCommune, pobDistrict, pobProvince,
+                        studentPhone, insuranceNumber, grade, room, studentType, condition,
+                        schoolOrigin, primarySchoolType, primarySchoolName,
+                        fatherName, fatherJob, fatherPhone, motherName, motherJob, motherPhone,
+                        currentAddress, orphanStatus, poorCardType, poorCardNumber, disabilityType
+                    };
+
+                    students.push(newStudent);
+                    showToast("ចុះឈ្មោះជោគជ័យ", "បានបញ្ចូលសិស្ស " + name + " ទៅក្នុងប្រព័ន្ធដោយជោគជ័យ។", "success");
+                }
+
+                // Sync to Local Storage
+                localStorage.setItem(appId + '_students', JSON.stringify(students));
+                
+                // Clean state & UI redirection
+                cancelFormEdit();
+                switchTab('list');
+            } catch (err) {
+                console.error("Error submitting form: ", err);
+                showToast("បញ្ហាបច្ចេកទេស", "មិនអាចរក្សាទុកទិន្នន័យបានទេ។ សូមពិនិត្យការបំពេញរបស់អ្នកឡើងវិញ។", "error");
+            }
+        }
+
+        // Edit Student Action (Load into form)
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+
+            editingStudentId = id;
+            
+            // Populating Form elements
+            document.getElementById('form-title').innerText = "កែប្រែព័ត៌មានសិស្សអត្តលេខ " + toKhmerNum(id);
+            document.getElementById('edit-id-badge').innerText = "កែសម្រួល៖ " + toKhmerNum(id);
+            document.getElementById('edit-id-badge').classList.remove('hidden');
+            document.getElementById('submit-btn-text').innerText = "កែប្រែព័ត៌មាន";
+
+            document.getElementById('stu-name').value = student.name;
+            document.getElementById('stu-gender').value = student.gender;
+            document.getElementById('stu-dob-day').value = student.dobDay;
+            document.getElementById('stu-dob-month').value = student.dobMonth;
+            document.getElementById('stu-dob-year').value = student.dobYear;
+            document.getElementById('stu-birth-cert').value = student.birthCertificateNumber || '';
+            
+            document.getElementById('stu-pob-village').value = student.pobVillage || '';
+            document.getElementById('stu-pob-commune').value = student.pobCommune || '';
+            document.getElementById('stu-pob-district').value = student.pobDistrict || '';
+            document.getElementById('stu-pob-province').value = student.pobProvince || '';
+            
+            document.getElementById('stu-phone').value = student.studentPhone || '';
+            document.getElementById('stu-insurance').value = student.insuranceNumber || '';
+            document.getElementById('stu-grade').value = student.grade;
+            document.getElementById('stu-room').value = student.room;
+            document.getElementById('stu-type').value = student.studentType;
+            document.getElementById('stu-condition').value = student.condition;
+            document.getElementById('stu-origin').value = student.schoolOrigin;
+            document.getElementById('stu-primary-type').value = student.primarySchoolType;
+            document.getElementById('stu-primary-name').value = student.primarySchoolName;
+            
+            document.getElementById('stu-father-name').value = student.fatherName || '';
+            document.getElementById('stu-father-job').value = student.fatherJob || '';
+            document.getElementById('stu-father-phone').value = student.fatherPhone || '';
+            
+            document.getElementById('stu-mother-name').value = student.motherName || '';
+            document.getElementById('stu-mother-job').value = student.motherJob || '';
+            document.getElementById('stu-mother-phone').value = student.motherPhone || '';
+            
+            document.getElementById('stu-address').value = student.currentAddress || '';
+            document.getElementById('stu-orphan').value = student.orphanStatus || 'គ្មាន';
+            document.getElementById('stu-poor-type').value = student.poorCardType || 'គ្មាន';
+            
+            togglePoorIdInput();
+            document.getElementById('stu-poor-id').value = student.poorCardNumber || '';
+            document.getElementById('stu-disability').value = student.disabilityType === 'គ្មាន' ? '' : student.disabilityType;
+
+            switchTab('register');
+        }
+
+        // Cancel editing mode or reset registration form
+        function cancelFormEdit() {
+            editingStudentId = null;
+            document.getElementById('student-form').reset();
+            document.getElementById('form-title').innerText = "បំពេញព័ត៌មានចុះឈ្មោះសិស្សថ្មី";
+            document.getElementById('edit-id-badge').classList.add('hidden');
+            document.getElementById('submit-btn-text').innerText = "រក្សាទុកការចុះឈ្មោះ";
+            togglePoorIdInput();
+            switchTab('list');
+        }
+
+        // Render and trigger Details Modal
+        function viewStudentDetails(id) {
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+
+            const modalBody = document.getElementById('details-modal-body');
+            
+            // Build birth place layout from existing parts safely
+            const pobParts = [];
+            if (student.pobVillage) pobParts.push("ភូមិ " + student.pobVillage);
+            if (student.pobCommune) pobParts.push("ឃុំ/សង្កាត់ " + student.pobCommune);
+            if (student.pobDistrict) pobParts.push("ស្រុក/ខណ្ឌ " + student.pobDistrict);
+            if (student.pobProvince) pobParts.push("ខេត្ត/រាជធានី " + student.pobProvince);
+            const pobString = pobParts.length > 0 ? pobParts.join(' ') : "មិនទាន់បានបញ្ចូល";
+
+            modalBody.innerHTML = `
+                <!-- Block 1: Basic personal detail -->
+                <div class="bg-indigo-900/5 p-4 rounded-xl border border-indigo-900/10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <span class="block text-[10px] text-slate-400 font-bold uppercase">គោត្តនាម - នាមសិស្ស</span>
+                        <span class="block font-bold text-base text-indigo-950">${student.name} (ភេទ៖ ${student.gender})</span>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] text-slate-400 font-bold uppercase">ថ្ងៃខែឆ្នាំកំណើត</span>
+                        <span class="block font-semibold">${toKhmerNum(student.dobDay)}/${toKhmerNum(student.dobMonth)}/${toKhmerNum(student.dobYear)}</span>
+                    </div>
+                </div>
+
+                <!-- Block 2: Complete info grids -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <!-- Column 1: Learning profile -->
+                    <div class="space-y-3">
+                        <h5 class="font-bold text-indigo-900 border-b pb-1 text-xs">កម្រងព័ត៌មានសិក្សា</h5>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">ថ្នាក់ចូលរៀន / បន្ទប់៖</span>
+                            <span class="font-semibold">${toKhmerNum(student.grade)} (បន្ទប់ ${student.room})</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">ប្រភេទសិស្ស / លក្ខខណ្ឌ៖</span>
+                            <span class="font-semibold">${student.studentType} (${student.condition})</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">មកពីសាលា / ប្រភពបឋមសិក្សា៖</span>
+                            <span class="font-semibold">${student.schoolOrigin} (${student.primarySchoolType})</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">ឈ្មោះសាលាបឋមសិក្សាចុងក្រោយ៖</span>
+                            <span class="font-semibold">${student.primarySchoolName}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">លេខសំបុត្រកំណើត / ទូរស័ព្ទសិស្ស៖</span>
+                            <span class="font-semibold">${student.birthCertificateNumber || 'គ្មាន'} / ${student.studentPhone || 'គ្មាន'}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">លេខបណ្ណធានារ៉ាប់រង (ប.ស.ស)៖</span>
+                            <span class="font-semibold">${student.insuranceNumber || 'គ្មាន'}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">ទីកន្លែងកំណើតរបស់សិស្ស៖</span>
+                            <span class="font-semibold text-xs">${pobString}</span>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Family background & Special status -->
+                    <div class="space-y-3">
+                        <h5 class="font-bold text-indigo-900 border-b pb-1 text-xs">ព័ត៌មានអាណាព្យាបាល & ស្ថានភាពពិសេស</h5>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">ព័ត៌មានឪពុក៖</span>
+                            <span class="font-semibold block">${student.fatherName || 'មិនទាន់បញ្ចូល'} ${student.fatherJob ? "(មុខរបរ៖ " + student.fatherJob + ")" : ''}</span>
+                            <span class="text-slate-500 block text-xs">ទូរស័ព្ទ៖ ${student.fatherPhone || 'គ្មាន'}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">ព័ត៌មានម្តាយ៖</span>
+                            <span class="font-semibold block">${student.motherName || 'មិនទាន់បញ្ចូល'} ${student.motherJob ? "(មុខរបរ៖ " + student.motherJob + ")" : ''}</span>
+                            <span class="text-slate-500 block text-xs">ទូរស័ព្ទ៖ ${student.motherPhone || 'គ្មាន'}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">អាសយដ្ឋានបច្ចុប្បន្ន៖</span>
+                            <span class="font-semibold text-xs block leading-relaxed">${student.currentAddress}</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+                            <div>
+                                <span class="text-slate-400 text-[10px] block">ស្ថានភាពកំព្រា៖</span>
+                                <span class="font-bold text-indigo-900">${student.orphanStatus}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 text-[10px] block">ពិការភាព៖</span>
+                                <span class="font-bold text-indigo-900">${student.disabilityType || 'គ្មាន'}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">បណ្ណក្រីក្រ / លេខបណ្ណ៖</span>
+                            <span class="font-bold text-indigo-900">${student.poorCardType} ${student.poorCardNumber ? " (លេខ៖ " + student.poorCardNumber + ")" : ''}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Cache ID on details container for printer access
+            modalBody.dataset.studentId = id;
+
+            document.getElementById('details-modal').classList.remove('hidden');
+            document.getElementById('details-modal').classList.add('flex');
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('details-modal').classList.add('hidden');
+            document.getElementById('details-modal').classList.remove('flex');
+        }
+
+        // Export Student Table to Khmer-ready CSV format
+        function exportToCSV() {
+            if (students.length === 0) {
+                showToast("មិនអាចទាញយកបានទេ", "គ្មានទិន្នន័យដើម្បីនាំចេញឡើយ។", "error");
+                return;
+            }
+
+            // Define CSV Headers in Khmer
+            let csvContent = "\uFEFF"; // UTF-8 BOM to prevent Excel encoding/font issues in Khmer
+            const headers = [
+                "អត្តលេខ", "គោត្តនាម-នាម", "ភេទ", "ថ្ងៃកំណើត", "ខែកំណើត", "ឆ្នាំកំណើត", 
+                "លេខសំបុត្រកំណើត", "លេខទូរស័ព្ទ", "ថ្នាក់ទី", "បន្ទប់", "ប្រភេទសិស្ស", 
+                "លក្ខខណ្ឌ", "មកពីសាលារៀន", "ប្រភេទសាលាបឋមសិក្សា", "ឈ្មោះសាលាបឋមសិក្សា", 
+                "ភូមិកំណើត", "ឃុំកំណើត", "ស្រុកកំណើត", "ខេត្តកំណើត",
+                "ឈ្មោះឪពុក", "មុខរបរឪពុក", "ទូរស័ព្ទឪពុក", "ឈ្មោះម្តាយ", "មុខរបរម្តាយ", "ទូរស័ព្ទម្តាយ", 
+                "អាសយដ្ឋានបច្ចុប្បន្ន", "កំព្រា", "ប្រភេទបណ្ណក្រីក្រ", "លេខបណ្ណក្រីក្រ", "ពិការភាព", "បណ្ណធានារ៉ាប់រង"
+            ];
+            
+            csvContent += headers.join(",") + "\n";
+
+            // Map student objects
+            students.forEach(s => {
+                const row = [
+                    s.id,
+                    `"${s.name.replace(/"/g, '""')}"`,
+                    s.gender,
+                    s.dobDay,
+                    s.dobMonth,
+                    s.dobYear,
+                    `"${(s.birthCertificateNumber || '').replace(/"/g, '""')}"`,
+                    `"${(s.studentPhone || '').replace(/"/g, '""')}"`,
+                    s.grade,
+                    s.room,
+                    s.studentType,
+                    s.condition,
+                    s.schoolOrigin,
+                    s.primarySchoolType,
+                    `"${s.primarySchoolName.replace(/"/g, '""')}"`,
+                    `"${(s.pobVillage || '').replace(/"/g, '""')}"`,
+                    `"${(s.pobCommune || '').replace(/"/g, '""')}"`,
+                    `"${(s.pobDistrict || '').replace(/"/g, '""')}"`,
+                    `"${(s.pobProvince || '').replace(/"/g, '""')}"`,
+                    `"${(s.fatherName || '').replace(/"/g, '""')}"`,
+                    `"${(s.fatherJob || '').replace(/"/g, '""')}"`,
+                    `"${(s.fatherPhone || '').replace(/"/g, '""')}"`,
+                    `"${(s.motherName || '').replace(/"/g, '""')}"`,
+                    `"${(s.motherJob || '').replace(/"/g, '""')}"`,
+                    `"${(s.motherPhone || '').replace(/"/g, '""')}"`,
+                    `"${(s.currentAddress || '').replace(/"/g, '""')}"`,
+                    s.orphanStatus,
+                    s.poorCardType,
+                    `"${(s.poorCardNumber || '').replace(/"/g, '""')}"`,
+                    `"${(s.disabilityType || 'គ្មាន').replace(/"/g, '""')}"`,
+                    `"${(s.insuranceNumber || '').replace(/"/g, '""')}"`
+                ];
+                csvContent += row.join(",") + "\n";
+            });
+
+            // Trigger file download
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', "បញ្ជីឈ្មោះសិស្ស_" + students.length + "នាក់_" + new Date().toISOString().slice(0,10) + ".csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast("ទាញយកជោគជ័យ", "បញ្ជីឈ្មោះសិស្សត្រូវបានទាញយកជាឯកសារ Excel/CSV ។", "success");
+        }
+
+        // Print individual student details slip
+        function printStudentSlip() {
+            const studentId = document.getElementById('details-modal-body').dataset.studentId;
+            const student = students.find(s => s.id === studentId);
+            if (!student) return;
+
+            // Generate Address string safely
+            const pobParts = [];
+            if (student.pobVillage) pobParts.push("ភូមិ " + student.pobVillage);
+            if (student.pobCommune) pobParts.push("ឃុំ/សង្កាត់ " + student.pobCommune);
+            if (student.pobDistrict) pobParts.push("ស្រុក/ខណ្ឌ " + student.pobDistrict);
+            if (student.pobProvince) pobParts.push("ខេត្ត/រាជធានី " + student.pobProvince);
+            const fullPob = pobParts.length > 0 ? pobParts.join(' ') : "មិនទាន់បានបញ្ចូល";
+
+            // Fill Print Element fields
+            document.getElementById('print-date').innerText = "ថ្ងៃខែឆ្នាំបោះពុម្ព៖ " + getKhmerDateString();
+            document.getElementById('print-stu-id').innerText = "អត្តលេខ៖ " + toKhmerNum(student.id);
+
+            const detailsGrid = document.getElementById('print-slip-details');
+            detailsGrid.innerHTML = `
+                <div><strong>គោត្តនាម - នាម៖</strong> ${student.name}</div>
+                <div><strong>ភេទ៖</strong> ${student.gender}</div>
+                <div><strong>ថ្ងៃខែឆ្នាំកំណើត៖</strong> ${toKhmerNum(student.dobDay)}/${toKhmerNum(student.dobMonth)}/${toKhmerNum(student.dobYear)}</div>
+                <div><strong>លេខសំបុត្រកំណើត៖</strong> ${student.birthCertificateNumber || 'គ្មាន'}</div>
+                <div><strong>ថ្នាក់ចូលរៀន / បន្ទប់៖</strong> ${toKhmerNum(student.grade)} (${student.room})</div>
+                <div><strong>ប្រភេទសិស្ស / លក្ខខណ្ឌ៖</strong> ${student.studentType} (${student.condition})</div>
+                <div><strong>មកពីសាលារៀន៖</strong> ${student.schoolOrigin} (${student.primarySchoolType})</div>
+                <div><strong>ឈ្មោះសាលាបឋមសិក្សា៖</strong> ${student.primarySchoolName}</div>
+                <div class="col-span-2"><strong>ទីកន្លែងកំណើត៖</strong> ${fullPob}</div>
+                <div><strong>ទូរស័ព្ទសិស្ស៖</strong> ${student.studentPhone || 'គ្មាន'}</div>
+                <div><strong>បណ្ណធានារ៉ាប់រង (ប.ស.ស)៖</strong> ${student.insuranceNumber || 'គ្មាន'}</div>
+                <div><strong>ឈ្មោះឪពុក៖</strong> ${student.fatherName || 'គ្មាន'} ${student.fatherPhone ? "(ទូរស័ព្ទ៖ " + student.fatherPhone + ")" : ''}</div>
+                <div><strong>មុខរបរឪពុក៖</strong> ${student.fatherJob || 'គ្មាន'}</div>
+                <div><strong>ឈ្មោះម្តាយ៖</strong> ${student.motherName || 'គ្មាន'} ${student.motherPhone ? "(ទូរស័ព្ទ៖ " + student.motherPhone + ")" : ''}</div>
+                <div><strong>មុខរបរម្តាយ៖</strong> ${student.motherJob || 'គ្មាន'}</div>
+                <div class="col-span-2"><strong>អាសយដ្ឋានបច្ចុប្បន្ន៖</strong> ${student.currentAddress || 'គ្មាន'}</div>
+                <div><strong>ស្ថានភាពកំព្រា៖</strong> ${student.orphanStatus}</div>
+                <div><strong>ប្រភេទពិការភាព៖</strong> ${student.disabilityType}</div>
+                <div class="col-span-2"><strong>ស្ថានភាពក្រីក្រ៖</strong> ${student.poorCardType} ${student.poorCardNumber ? "(លេខបណ្ណ៖ " + student.poorCardNumber + ")" : ''}</div>
+            `;
+
+            // Open window print dialogue
+            window.print();
+        }
+
+        // Utility notification helper
+        function showToast(title, message, type = "success") {
+            const toast = document.getElementById('toast');
+            const tTitle = document.getElementById('toast-title');
+            const tMessage = document.getElementById('toast-message');
+            const tIcon = document.getElementById('toast-icon');
+
+            if (!toast || !tTitle || !tMessage || !tIcon) return;
+
+            tTitle.innerText = title;
+            tMessage.innerText = message;
+
+            if (type === "success") {
+                tIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                tIcon.className = "text-emerald-400 text-base";
+            } else {
+                tIcon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                tIcon.className = "text-rose-500 text-base";
+            }
+
+            // Animate transition show
+            toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            // Hide automatically
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+
+        // Safe confirmation mechanism instead of standard alert/confirms
+        function triggerDeleteStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+
+            document.getElementById('confirm-title').innerText = "លុបព័ត៌មានសិស្ស";
+            document.getElementById('confirm-message').innerText = "តើអ្នកពិតជាចង់លុបព័ត៌មានសិស្សឈ្មោះ «" + student.name + "» ចេញពីប្រព័ន្ធមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយវិញបានឡើយ។";
+            
+            // Set action to delete student
+            document.getElementById('confirm-yes-btn').onclick = function() {
+                students = students.filter(s => s.id !== id);
+                localStorage.setItem(appId + '_students', JSON.stringify(students));
+                
+                showToast("លុបជោគជ័យ", "ព័ត៌មានសិស្សត្រូវបានដកចេញពីប្រព័ន្ធរួចរាល់។");
+                renderStudentTable();
+                refreshDashboard();
+                closeConfirmModal();
+            };
+
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            document.getElementById('confirm-modal').classList.add('flex');
+        }
+
+        // Trigger confirmation modal for deleting all student data
+        function triggerDeleteAll() {
+            if (students.length === 0) {
+                showToast("មិនអាចលុបបានទេ", "គ្មានទិន្នន័យសិស្សនៅក្នុងប្រព័ន្ធដើម្បីលុបឡើយ។", "error");
+                return;
+            }
+
+            document.getElementById('confirm-title').innerText = "លុបទិន្នន័យទាំងអស់";
+            document.getElementById('confirm-message').innerText = "តើអ្នកពិតជាចង់លុបទិន្នន័យសិស្សទាំងអស់មែនទេ? ប្រព័ន្ធនឹងរក្សាទុកច្បាប់ចម្លងបម្រុងទុកស្វ័យប្រវត្តិមួយ (Auto-Backup) មុនពេលលុប សិស្សសរុបចំនួន " + toKhmerNum(students.length) + " នាក់។";
+            
+            // Setup action to clear all array elements and clear from storage
+            document.getElementById('confirm-yes-btn').onclick = function() {
+                // BACKUP BEFORE DELETE ACTION:
+                const backupPayload = {
+                    timestamp: new Date().toISOString(),
+                    studentsCount: students.length,
+                    data: JSON.parse(JSON.stringify(students))
+                };
+                localStorage.setItem(appId + '_auto_backup', JSON.stringify(backupPayload));
+                
+                students = [];
+                localStorage.setItem(appId + '_students', JSON.stringify(students));
+                
+                showToast("លុបទិន្នន័យជោគជ័យ", "ទិន្នន័យសិស្សទាំងអស់ត្រូវបានលុបចេញពីប្រព័ន្ធដោយជោគជ័យ។ ច្បាប់ចម្លងត្រូវបានរក្សាទុកក្នុងទម្រង់ Backup ស្វ័យប្រវត្តិ។", "success");
+                
+                checkAutoBackupState();
+                renderStudentTable();
+                refreshDashboard();
+                closeConfirmModal();
+                
+                // Open Backup modal immediately so user can easily recover if it was a mistake
+                openBackupModal();
+            };
+
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            document.getElementById('confirm-modal').classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            pendingDeleteId = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+            document.getElementById('confirm-modal').classList.remove('flex');
+        }
+
+        // Open Backup and Restore Modal
+        function openBackupModal() {
+            checkAutoBackupState();
+            renderBackupSlots();
+            document.getElementById('backup-modal').classList.remove('hidden');
+            document.getElementById('backup-modal').classList.add('flex');
+        }
+
+        // Close Backup and Restore Modal
+        function closeBackupModal() {
+            document.getElementById('backup-modal').classList.add('hidden');
+            document.getElementById('backup-modal').classList.remove('flex');
+        }
+
+        // Check if an Auto-Backup exists and display information
+        function checkAutoBackupState() {
+            const autoBackup = localStorage.getItem(appId + '_auto_backup');
+            const autoBackupSection = document.getElementById('auto-backup-section');
+            const autoBackupInfo = document.getElementById('auto-backup-info');
+
+            if (!autoBackupSection || !autoBackupInfo) return;
+
+            if (autoBackup) {
+                const backup = JSON.parse(autoBackup);
+                const date = new Date(backup.timestamp);
+                const formattedDate = date.toLocaleDateString('km-KH') + ' វេលាម៉ោង ' + date.toLocaleTimeString('km-KH');
+                autoBackupInfo.innerText = "មានទិន្នន័យបម្រុងទុកចំនួន " + toKhmerNum(backup.studentsCount) + " នាក់ (លុបកាលពី៖ " + formattedDate + ")";
+                autoBackupSection.classList.remove('hidden');
+            } else {
+                autoBackupSection.classList.add('hidden');
+            }
+        }
+
+        // Restore data from Auto-Backup
+        function restoreAutoBackup() {
+            const autoBackup = localStorage.getItem(appId + '_auto_backup');
+            if (!autoBackup) return;
+
+            const backup = JSON.parse(autoBackup);
+            students = backup.data;
+            localStorage.setItem(appId + '_students', JSON.stringify(students));
+            
+            // Remove auto-backup after recovery
+            localStorage.removeItem(appId + '_auto_backup');
+            
+            showToast("ស្ដារទិន្នន័យជោគជ័យ", "បានស្ដារសិស្សចំនួន " + toKhmerNum(backup.studentsCount) + " នាក់ ត្រឡប់មកវិញដោយជោគជ័យ។", "success");
+            
+            checkAutoBackupState();
+            renderStudentTable();
+            refreshDashboard();
+            closeBackupModal();
+        }
+
+        // Export Students list as a readable JSON file download
+        function exportJSONBackup() {
+            if (students.length === 0) {
+                showToast("មិនអាចទាញយកបានទេ", "គ្មានទិន្នន័យដើម្បីបម្រុងទុកឡើយ។", "error");
+                return;
+            }
+
+            const backupPayload = {
+                appId: appId,
+                createdAt: new Date().toISOString(),
+                studentsCount: students.length,
+                students: students
+            };
+
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            
+            link.href = url;
+            link.download = "សាលារៀន_បម្រុងទុក_សិស្ស_" + students.length + "_" + new Date().toISOString().slice(0, 10) + ".json";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast("ទាញយកជោគជ័យ", "ឯកសារ JSON ត្រូវបានទាញយក និងរក្សាទុកដោយជោគជ័យ។");
+        }
+
+        // Import and parse uploaded JSON file
+        function importJSONBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    
+                    // Validate if file format belongs to our application
+                    if (parsed.appId !== appId || !Array.isArray(parsed.students)) {
+                        showToast("ឯកសារមិនត្រឹមត្រូវ", "ឯកសារដែលបានបញ្ចូលមិនមែនជាទម្រង់ទិន្នន័យរបស់ប្រព័ន្ធនេះឡើយ។", "error");
+                        return;
+                    }
+
+                    students = parsed.students;
+                    localStorage.setItem(appId + '_students', JSON.stringify(students));
+                    
+                    showToast("បញ្ចូលទិន្នន័យជោគជ័យ", "បានស្ដារទិន្នន័យសិស្សចំនួន " + toKhmerNum(students.length) + " នាក់ឡើងវិញពីឯកសារ។", "success");
+                    
+                    renderStudentTable();
+                    refreshDashboard();
+                    closeBackupModal();
+                    // Clear file input
+                    event.target.value = '';
+                } catch (err) {
+                    showToast("កំហុសក្នុងការអានឯកសារ", "មិនអាចអានឯកសារបានឡើយ។ សូមប្រាកដថាឯកសារនេះត្រឹមត្រូវ។", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Create a manual Backup point saved directly into Local Storage
+        function createLocalSlotBackup() {
+            if (students.length === 0) {
+                showToast("មិនអាចបង្កើតបានទេ", "គ្មានទិន្នន័យដើម្បីបង្កើតចំណុចរក្សាទុកឡើយ។", "error");
+                return;
+            }
+
+            const slots = JSON.parse(localStorage.getItem(appId + '_slots') || '[]');
+            const slotName = "Backup " + new Date().toLocaleString('km-KH', { hour12: false });
+            
+            slots.push({
+                id: 'slot-' + Date.now(),
+                name: slotName,
+                timestamp: new Date().toISOString(),
+                studentsCount: students.length,
+                data: JSON.parse(JSON.stringify(students))
+            });
+
+            localStorage.setItem(appId + '_slots', JSON.stringify(slots));
+            showToast("រក្សាទុកជោគជ័យ", "បានបង្កើតចំណុចរក្សាទុក «" + slotName + "» រួចរាល់។", "success");
+            renderBackupSlots();
+        }
+
+        // Render existing manual backups
+        function renderBackupSlots() {
+            const container = document.getElementById('backup-slots-container');
+            if (!container) return;
+            const slots = JSON.parse(localStorage.getItem(appId + '_slots') || '[]');
+            container.innerHTML = '';
+
+            if (slots.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">មិនទាន់មានចំណុចរក្សាទុកក្នុងកម្មវិធីនៅឡើយទេ</p>';
+                return;
+            }
+
+            slots.slice().reverse().forEach(function(slot) {
+                const date = new Date(slot.timestamp);
+                const formattedTime = date.toLocaleTimeString('km-KH') + ' - ' + date.toLocaleDateString('km-KH');
+                
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl";
+                div.innerHTML = `
+                    <div>
+                        <span class="block font-bold text-xs text-slate-700">${slot.name}</span>
+                        <span class="block text-[10px] text-slate-400 mt-0.5">សិស្សចំនួន៖ ${toKhmerNum(slot.studentsCount)} នាក់ | រក្សាទុកនៅ៖ ${formattedTime}</span>
+                    </div>
+                    <div class="flex space-x-1.5">
+                        <button onclick="restoreFromSlot('${slot.id}')" title="ស្ដារឡើងវិញ" class="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 font-bold py-1 px-2.5 rounded-lg text-xs transition-colors flex items-center space-x-1">
+                            <i class="fa-solid fa-arrow-rotate-left"></i>
+                            <span>ស្ដារ</span>
+                        </button>
+                        <button onclick="deleteLocalSlot('${slot.id}')" title="លុបចោល" class="bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 p-1.5 rounded-lg text-xs transition-colors">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Restore data from a specific local storage slot
+        function restoreFromSlot(slotId) {
+            const slots = JSON.parse(localStorage.getItem(appId + '_slots') || '[]');
+            const slot = slots.find(function(s) { return s.id === slotId; });
+            if (!slot) return;
+
+            students = slot.data;
+            localStorage.setItem(appId + '_students', JSON.stringify(students));
+            
+            showToast("ស្ដារទិន្នន័យជោគជ័យ", "បានស្ដារទិន្នន័យសិស្សចំនួន " + toKhmerNum(slot.studentsCount) + " នាក់ឡើងវិញពីចំណុច «" + slot.name + "»", "success");
+            
+            renderStudentTable();
+            refreshDashboard();
+            closeBackupModal();
+        }
+
+        // Delete a specific manual backup slot
+        function deleteLocalSlot(slotId) {
+            let slots = JSON.parse(localStorage.getItem(appId + '_slots') || '[]');
+            slots = slots.filter(function(s) { return s.id !== slotId; });
+            localStorage.setItem(appId + '_slots', JSON.stringify(slots));
+            
+            showToast("លុប Backup ជោគជ័យ", "បានដកចំណុចបម្រុងទុកចេញពីប្រព័ន្ធ។");
+            renderBackupSlots();
+        }
+    </script>
+</body>
+</html>
